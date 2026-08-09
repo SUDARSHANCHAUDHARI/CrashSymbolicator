@@ -13,6 +13,15 @@
 
 De-obfuscates an R8/ProGuard stack trace using a mapping.txt (or one archived by MappingVault), via Android's `retrace` tool. Stdlib only.
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/CrashSymbolicator.git
+cd CrashSymbolicator
+```
+
 ## Usage
 
 ```bash
@@ -24,6 +33,10 @@ python3 crash_symbolicator.py --about
 ## Requirements
 
 - Python 3 (standard library only — no dependencies)
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
