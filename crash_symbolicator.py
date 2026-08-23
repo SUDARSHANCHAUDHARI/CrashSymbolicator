@@ -24,11 +24,16 @@ def find_retrace():
     r = shutil.which("retrace")
     if r:
         return [r]
-    # common Android SDK location
-    for base in (Path.home() / "Library/Android/sdk",):
-        for p in base.glob("tools/**/retrace*"):
-            if p.is_file():
-                return [str(p)]
+    # common Android SDK locations (cmdline-tools is the modern home for retrace)
+    import os
+    bases = [Path.home() / "Library/Android/sdk"]
+    if os.environ.get("ANDROID_HOME"):
+        bases.append(Path(os.environ["ANDROID_HOME"]))
+    for base in bases:
+        for pat in ("cmdline-tools/*/bin/retrace", "cmdline-tools/latest/bin/retrace", "tools/**/retrace*"):
+            for p in base.glob(pat):
+                if p.is_file():
+                    return [str(p)]
     return None
 
 
