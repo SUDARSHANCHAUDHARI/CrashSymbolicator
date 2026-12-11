@@ -10,6 +10,7 @@ Usage:
   pbpaste | python3 crash_symbolicator.py mapping.txt          # stack trace on stdin
   python3 crash_symbolicator.py --about
 """
+import re
 import sys
 import shutil
 import argparse
@@ -18,6 +19,13 @@ from pathlib import Path
 
 ABOUT = ("\n  CrashSymbolicator v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n"
          "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
+
+# Crash text comes from devices/users: drop terminal control sequences (ESC, OSC, BEL...) before printing.
+_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def clean(text):
+    return _CTRL.sub("", text)
 
 
 def find_retrace():
@@ -44,11 +52,17 @@ def main():
     ap.add_argument("mapping")
     ap.add_argument("stacktrace", nargs="?", help="file; omit to read stdin")
     a = ap.parse_args()
-    mapping = Path(a.mapping)
+    mapping = Path(a.mapping).resolve()  # absolute, so retrace never reads it as an option
     if not mapping.is_file():
-        print(f"mapping not found: {mapping}"); sys.exit(1)
+        print(f"mapping not found: {clean(str(mapping))}", file=sys.stderr); sys.exit(1)
 
-    trace = Path(a.stacktrace).read_text() if a.stacktrace else sys.stdin.read()
+    if a.stacktrace:
+        st = Path(a.stacktrace)
+        if not st.is_file():
+            print(f"stack trace not found: {clean(str(st))}", file=sys.stderr); sys.exit(1)
+        trace = st.read_text(errors="replace")
+    else:
+        trace = sys.stdin.read()
     rt = find_retrace()
     if not rt:
         print("retrace not found (Android SDK cmdline-tools). Install it, or use R8:")
@@ -56,8 +70,8 @@ def main():
         sys.exit(1)
     r = subprocess.run(rt + [str(mapping)], input=trace, capture_output=True, text=True)
     if r.returncode != 0:
-        print(f"retrace failed: {r.stderr.strip()}"); sys.exit(1)
-    print(r.stdout)
+        print(f"retrace failed: {clean(r.stderr.strip())}", file=sys.stderr); sys.exit(1)
+    print(clean(r.stdout))
 
 
 if __name__ == "__main__":
