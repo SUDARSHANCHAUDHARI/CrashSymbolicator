@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-crash_symbolicator.py — CrashSymbolicator (SudarshanTechLabs)   [UNVERIFIED — test on your Mac]
+crash_symbolicator.py — CrashSymbolicator (SudarshanTechLabs)
 
 De-obfuscates an R8/ProGuard stack trace using a mapping.txt (or one archived by MappingVault),
 via Android's `retrace` tool. Stdlib only.
@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 ABOUT = ("\n  CrashSymbolicator v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n"
-         "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
+         "  © 2026 SudarshanTechLabs. MIT License.\n  sunny.sudarshan@gmail.com\n")
 
 # Crash text comes from devices/users: drop terminal control sequences (ESC, OSC, BEL...) before printing.
 _CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
